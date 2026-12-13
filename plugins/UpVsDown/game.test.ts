@@ -113,6 +113,15 @@ test('classifyMessage marks counted, screwed, pending and fake', () => {
   assert.equal(classifyMessage({ text: 'hello', ts: String((now - 60_000) / 1000) }, options), null);
 });
 
+test('classifyMessage accepts reactions from Slack’s reaction bar', () => {
+  const now = 1_000_000;
+  const options = { now, graceMs: 6000 };
+  const message = { text: '-9', ts: String((now - 60_000) / 1000) };
+  assert.equal(classifyMessage(message, options), 'fake');
+  assert.equal(classifyMessage(message, { ...options, reactionNames: new Set(['white_check_mark']) }), 'counted');
+  assert.equal(classifyMessage(message, { ...options, reactionNames: new Set(['bangbang']) }), 'screwed');
+});
+
 test('classifyMessage leaves threads and bot messages alone', () => {
   const now = 1_000_000;
   assert.equal(classifyMessage({ text: '-9', thread_ts: '1' }, { now, graceMs: 1 }), null);

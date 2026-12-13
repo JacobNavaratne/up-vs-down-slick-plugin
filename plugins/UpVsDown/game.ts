@@ -141,16 +141,20 @@ export function stateFromHistory(messages: unknown): GameState | null {
  * - screwed: the bot rejected it (wrong number, double count, edit or delete)
  * - pending: looks countable, still waiting for the bot's answer
  * - fake: it will never count (invisible characters, markdown, or no answer at all)
+ *
+ * Slack keeps reactions off the message object, so callers pass the names they
+ * collected from Slack's ReactionBar component.
  */
 export function classifyMessage(
   message: HistoryMessage | undefined,
-  options: { now: number; graceMs: number },
+  options: { now: number; graceMs: number; reactionNames?: Iterable<string> },
 ): Verdict | null {
   if (!message || typeof message !== 'object') return null;
   if (message.subtype || message.thread_ts) return null;
   const parsed = parseCount(message.text);
   if (parsed.value === null) return parsed.looksLikeNumber ? 'fake' : null;
   const names = reactionNames(message as { reactions?: unknown });
+  for (const extra of options.reactionNames ?? []) names.add(extra);
   if (names.has(BANG)) return 'screwed';
   if (names.has(CHECKMARK)) return 'counted';
   const ts = typeof message.ts === 'string' ? Number(message.ts) : 0;

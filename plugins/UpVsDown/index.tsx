@@ -48,9 +48,17 @@ type RowProps = {
 type RowFlagProps = {
   Original: (props: RowProps) => any;
   props: RowProps;
-  verdict: Verdict;
-  ts: number;
+  msg: RowMessage;
+  channelId: string;
   graceMs: number;
+  showCounted: boolean;
+  names: Set<string> | undefined;
+};
+
+type ReactionBarProps = {
+  channelId?: string;
+  reactionKey?: string;
+  reactions?: { name?: string }[];
 };
 
 const STORAGE_TEAMS = 'teams';
@@ -65,15 +73,40 @@ const FLAG_LABEL: Record<Verdict, string> = {
   counted: 'counted',
 };
 
-function FlaggedRow({ Original, props, verdict, ts, graceMs }: RowFlagProps) {
+/** Slack hides reactions on its message objects; the ReactionBar has them. */
+function reactionKeyFor(channelId?: string, reactionKey?: string): string | null {
+  const match = reactionKey?.match(/(\d{9,}\.\d+)-([A-Z0-9]+)$/);
+  if (match) return `${match[1]}:${match[2]}`;
+  if (channelId) {
+    const ts = reactionKey?.match(/(\d{9,}\.\d+)/);
+    if (ts) return `${ts[1]}:${channelId}`;
+  }
+  return null;
+}
+
+function FlaggedRow({ Original, props, msg, channelId, graceMs, showCounted, names }: RowFlagProps) {
+  // Reaction bars mount in the same commit as the row, so wait a beat before
+  // deciding a number got no checkmark.
+  const [ready, setReady] = React.useState(false);
   const [now, setNow] = React.useState(() => Date.now());
   React.useEffect(() => {
-    if (verdict !== 'pending') return;
+    const timer = setTimeout(() => setReady(true), 250);
+    return () => clearTimeout(timer);
+  }, []);
+
+  const ts = Number(msg.ts) || 0;
+  const verdict = ready ? classifyMessage(msg, { now, graceMs, reactionNames: names }) : null;
+
+  React.useEffect(() => {
+    if (!ready || verdict !== 'pending') return;
     const wait = Math.max(0, ts * 1000 + graceMs - Date.now()) + 30;
     const timer = setTimeout(() => setNow(Date.now()), wait);
     return () => clearTimeout(timer);
-  }, [verdict, ts, graceMs]);
-  const shown = verdict === 'pending' && now >= ts * 1000 + graceMs ? 'fake' : verdict;
+  }, [ready, verdict, ts, graceMs]);
+
+  if (!verdict) return <Original {...props} />;
+  if (verdict === 'counted' && !showCounted) return <Original {...props} />;
+  const shown: Verdict = verdict === 'pending' && now >= ts * 1000 + graceMs ? 'fake' : verdict;
   return (
     <div className={`udv-row udv-${shown}`}>
       <Original {...props} />
@@ -93,15 +126,7 @@ export default class UpVsDown extends SlickPlugin<typeof meta.settings> {
   static readonly defaultEnabled = meta.defaultEnabled;
   static readonly settings = meta.settings;
   static readonly requiredAPIs = ['addSendCheck', 'blocks', 'channels', 'members'] as const;
-  static readonly liveSettings = [
-    'showHud',
-    'showCounted',
-    'highlightFakes',
-    'graceSeconds',
-    'fakeColor',
-    'pendingColor',
-    'countedColor',
-  ];
+  static readonly liveSettings = ['showHud', 'fakeColor', 'pendingColor', 'countedColor'];
 
   private teams: Record<string, Team> = {};
   private teamsLoaded = false;
@@ -113,6 +138,8 @@ export default class UpVsDown extends SlickPlugin<typeof meta.settings> {
   private documents = new Set<Document>();
   private prompted = new Set<string>();
   private prompting = false;
+  private reactionNames = new Map<string, Set<string>>();
+  private reactionVersion = new this.api.Store<number>(0);
   private hudBusy = false;
   private dialogQueue: Promise<unknown> = Promise.resolve();
 
@@ -122,6 +149,7 @@ export default class UpVsDown extends SlickPlugin<typeof meta.settings> {
     this.applyStyle();
     this.api.addSendCheck((blocks, context) => this.check(blocks, context));
     this.patchRows();
+    this.patchReactions();
     this.setupHud(document);
     this.api.signal.addEventListener('abort', () => this.teardown(), { once: true });
   }
@@ -149,6 +177,7 @@ export default class UpVsDown extends SlickPlugin<typeof meta.settings> {
     }
     this.documents.clear();
     this.hud.destroy();
+    this.reactionNames.clear();
   }
 
   // ---- settings and saved team -------------------------------------------------
@@ -346,25 +375,51 @@ export default class UpVsDown extends SlickPlugin<typeof meta.settings> {
     for (const name of ['MessageWrapper', 'ThreadRootGeneric', 'ThreadReplyGeneric'] as const) {
       this.api.patchComponent<RowProps>(name, (Original) => {
         return (props) => {
+          const version = this.reactionVersion.use();
+          void version;
           const msg = props.msg ?? props.message;
-          if (!this.config.highlightFakes) return <Original {...props} />;
-          const channelId = (typeof msg?.channel === 'string' && msg.channel) || props.channelId;
+          if (!this.config.highlightFakes || !msg) return <Original {...props} />;
+          const channelId = (typeof msg.channel === 'string' && msg.channel) || props.channelId;
           if (!this.isTargetChannel(channelId)) return <Original {...props} />;
-          const verdict = classifyMessage(msg, { now: Date.now(), graceMs: this.graceMs() });
-          if (!verdict) return <Original {...props} />;
-          if (verdict === 'counted' && !this.config.showCounted) return <Original {...props} />;
           return (
             <FlaggedRow
               Original={Original}
               props={props}
-              verdict={verdict}
-              ts={Number(msg?.ts) || 0}
+              msg={msg}
+              channelId={channelId as string}
               graceMs={this.graceMs()}
+              showCounted={this.config.showCounted}
+              names={this.reactionNames.get(`${msg.ts}:${channelId}`)}
             />
           );
         };
       });
     }
+  }
+
+  /** Reaction bars know what a message is wearing; Slack's message objects do not. */
+  private patchReactions() {
+    this.api.patchComponent<ReactionBarProps>('ReactionBar', (Original) => {
+      return (props) => {
+        const names = (props.reactions ?? [])
+          .map((reaction) => reaction?.name)
+          .filter((name): name is string => !!name);
+        const key = reactionKeyFor(props.channelId, props.reactionKey);
+        const signature = names.slice().sort().join(',');
+        React.useEffect(() => {
+          if (!key) return;
+          const previous = this.reactionNames.get(key);
+          if (previous && previous.size === names.length && names.every((name) => previous.has(name))) return;
+          this.reactionNames.set(key, new Set(names));
+          if (this.reactionNames.size > 600) {
+            const oldest = this.reactionNames.keys().next().value;
+            if (oldest) this.reactionNames.delete(oldest);
+          }
+          this.reactionVersion.update((value) => value + 1);
+        }, [key, signature]);
+        return <Original {...props} />;
+      };
+    });
   }
 
   // ---- score bar ----------------------------------------------------------------

@@ -361,6 +361,7 @@ function classifyMessage(message, options) {
   const parsed = parseCount(message.text);
   if (parsed.value === null) return parsed.looksLikeNumber ? "fake" : null;
   const names = reactionNames(message);
+  for (const extra of options.reactionNames ?? []) names.add(extra);
   if (names.has(BANG)) return "screwed";
   if (names.has(CHECKMARK)) return "counted";
   const ts = typeof message.ts === "string" ? Number(message.ts) : 0;
@@ -496,14 +497,32 @@ var FLAG_LABEL = {
   screwed: "wrong number, the bot rejected it",
   counted: "counted"
 };
-function FlaggedRow({ Original, props, verdict, ts, graceMs }) {
+function reactionKeyFor(channelId, reactionKey) {
+  const match = reactionKey?.match(/(\d{9,}\.\d+)-([A-Z0-9]+)$/);
+  if (match) return `${match[1]}:${match[2]}`;
+  if (channelId) {
+    const ts = reactionKey?.match(/(\d{9,}\.\d+)/);
+    if (ts) return `${ts[1]}:${channelId}`;
+  }
+  return null;
+}
+function FlaggedRow({ Original, props, msg, channelId, graceMs, showCounted, names }) {
+  const [ready, setReady] = React.useState(false);
   const [now, setNow] = React.useState(() => Date.now());
   React.useEffect(() => {
-    if (verdict !== "pending") return;
+    const timer = setTimeout(() => setReady(true), 250);
+    return () => clearTimeout(timer);
+  }, []);
+  const ts = Number(msg.ts) || 0;
+  const verdict = ready ? classifyMessage(msg, { now, graceMs, reactionNames: names }) : null;
+  React.useEffect(() => {
+    if (!ready || verdict !== "pending") return;
     const wait = Math.max(0, ts * 1e3 + graceMs - Date.now()) + 30;
     const timer = setTimeout(() => setNow(Date.now()), wait);
     return () => clearTimeout(timer);
-  }, [verdict, ts, graceMs]);
+  }, [ready, verdict, ts, graceMs]);
+  if (!verdict) return /* @__PURE__ */ React.createElement(Original, { ...props });
+  if (verdict === "counted" && !showCounted) return /* @__PURE__ */ React.createElement(Original, { ...props });
   const shown = verdict === "pending" && now >= ts * 1e3 + graceMs ? "fake" : verdict;
   return /* @__PURE__ */ React.createElement("div", { className: `udv-row udv-${shown}` }, /* @__PURE__ */ React.createElement(Original, { ...props }), /* @__PURE__ */ React.createElement("div", { className: "udv-flag", role: "note", title: FLAG_LABEL[shown] }, /* @__PURE__ */ React.createElement("span", { className: "udv-dot" }), FLAG_LABEL[shown]));
 }
@@ -515,15 +534,7 @@ var UpVsDown = class extends import_slick.SlickPlugin {
   static defaultEnabled = defaultEnabled;
   static settings = settings;
   static requiredAPIs = ["addSendCheck", "blocks", "channels", "members"];
-  static liveSettings = [
-    "showHud",
-    "showCounted",
-    "highlightFakes",
-    "graceSeconds",
-    "fakeColor",
-    "pendingColor",
-    "countedColor"
-  ];
+  static liveSettings = ["showHud", "fakeColor", "pendingColor", "countedColor"];
   teams = {};
   teamsLoaded = false;
   stateCache = null;
@@ -534,6 +545,8 @@ var UpVsDown = class extends import_slick.SlickPlugin {
   documents = /* @__PURE__ */ new Set();
   prompted = /* @__PURE__ */ new Set();
   prompting = false;
+  reactionNames = /* @__PURE__ */ new Map();
+  reactionVersion = new this.api.Store(0);
   hudBusy = false;
   dialogQueue = Promise.resolve();
   async start() {
@@ -542,6 +555,7 @@ var UpVsDown = class extends import_slick.SlickPlugin {
     this.applyStyle();
     this.api.addSendCheck((blocks, context) => this.check(blocks, context));
     this.patchRows();
+    this.patchReactions();
     this.setupHud(document);
     this.api.signal.addEventListener("abort", () => this.teardown(), { once: true });
   }
@@ -567,6 +581,7 @@ var UpVsDown = class extends import_slick.SlickPlugin {
     }
     this.documents.clear();
     this.hud.destroy();
+    this.reactionNames.clear();
   }
   // ---- settings and saved team -------------------------------------------------
   configuredChannels() {
@@ -736,26 +751,49 @@ var UpVsDown = class extends import_slick.SlickPlugin {
     for (const name of ["MessageWrapper", "ThreadRootGeneric", "ThreadReplyGeneric"]) {
       this.api.patchComponent(name, (Original) => {
         return (props) => {
+          const version = this.reactionVersion.use();
+          void version;
           const msg = props.msg ?? props.message;
-          if (!this.config.highlightFakes) return /* @__PURE__ */ React.createElement(Original, { ...props });
-          const channelId = typeof msg?.channel === "string" && msg.channel || props.channelId;
+          if (!this.config.highlightFakes || !msg) return /* @__PURE__ */ React.createElement(Original, { ...props });
+          const channelId = typeof msg.channel === "string" && msg.channel || props.channelId;
           if (!this.isTargetChannel(channelId)) return /* @__PURE__ */ React.createElement(Original, { ...props });
-          const verdict = classifyMessage(msg, { now: Date.now(), graceMs: this.graceMs() });
-          if (!verdict) return /* @__PURE__ */ React.createElement(Original, { ...props });
-          if (verdict === "counted" && !this.config.showCounted) return /* @__PURE__ */ React.createElement(Original, { ...props });
           return /* @__PURE__ */ React.createElement(
             FlaggedRow,
             {
               Original,
               props,
-              verdict,
-              ts: Number(msg?.ts) || 0,
-              graceMs: this.graceMs()
+              msg,
+              channelId,
+              graceMs: this.graceMs(),
+              showCounted: this.config.showCounted,
+              names: this.reactionNames.get(`${msg.ts}:${channelId}`)
             }
           );
         };
       });
     }
+  }
+  /** Reaction bars know what a message is wearing; Slack's message objects do not. */
+  patchReactions() {
+    this.api.patchComponent("ReactionBar", (Original) => {
+      return (props) => {
+        const names = (props.reactions ?? []).map((reaction) => reaction?.name).filter((name) => !!name);
+        const key = reactionKeyFor(props.channelId, props.reactionKey);
+        const signature = names.slice().sort().join(",");
+        React.useEffect(() => {
+          if (!key) return;
+          const previous = this.reactionNames.get(key);
+          if (previous && previous.size === names.length && names.every((name) => previous.has(name))) return;
+          this.reactionNames.set(key, new Set(names));
+          if (this.reactionNames.size > 600) {
+            const oldest = this.reactionNames.keys().next().value;
+            if (oldest) this.reactionNames.delete(oldest);
+          }
+          this.reactionVersion.update((value) => value + 1);
+        }, [key, signature]);
+        return /* @__PURE__ */ React.createElement(Original, { ...props });
+      };
+    });
   }
   // ---- score bar ----------------------------------------------------------------
   setupHud(doc) {
