@@ -131,9 +131,12 @@ var settings = {
 // plugins/UpVsDown/dialog.ts
 var STYLE_ID = "udv-dialog-style";
 function ensureDialogStyle(doc) {
-  if (doc.getElementById(STYLE_ID)) return;
-  const style = doc.createElement("style");
-  style.id = STYLE_ID;
+  let style = doc.getElementById(STYLE_ID);
+  if (!style) {
+    style = doc.createElement("style");
+    style.id = STYLE_ID;
+    (doc.head ?? doc.documentElement).append(style);
+  }
   style.textContent = `
     .udv-dialog {
       width: 470px;
@@ -281,7 +284,6 @@ function ensureDialogStyle(doc) {
     }
     .udv-dialog button:focus-visible { outline: 2px solid #1d9bd1; outline-offset: 2px; }
   `;
-  (doc.head ?? doc.documentElement).append(style);
 }
 function openDialog(doc, options) {
   ensureDialogStyle(doc);

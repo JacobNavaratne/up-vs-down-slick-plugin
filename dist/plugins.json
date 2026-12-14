@@ -5,6 +5,6 @@
     "description": "Scores Hack Club’s up vs down game for you: picks your team, shows the next number, warns before a wrong or fake count, and marks numbers the bot never counted.",
     "file": "UpVsDown.js",
     "userFile": "UpVsDown.user.js",
-    "size": 43725
+    "size": 43745
   }
 ]

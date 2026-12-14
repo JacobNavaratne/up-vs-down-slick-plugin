@@ -28,9 +28,13 @@ export type DialogOptions = {
 const STYLE_ID = 'udv-dialog-style';
 
 export function ensureDialogStyle(doc: Document) {
-  if (doc.getElementById(STYLE_ID)) return;
-  const style = doc.createElement('style');
-  style.id = STYLE_ID;
+  let style = doc.getElementById(STYLE_ID) as HTMLStyleElement | null;
+  if (!style) {
+    style = doc.createElement('style');
+    style.id = STYLE_ID;
+    (doc.head ?? doc.documentElement).append(style);
+  }
+  // Always rewrite it: a plugin update can leave the previous version's sheet behind.
   style.textContent = `
     .udv-dialog {
       width: 470px;
@@ -178,7 +182,6 @@ export function ensureDialogStyle(doc: Document) {
     }
     .udv-dialog button:focus-visible { outline: 2px solid #1d9bd1; outline-offset: 2px; }
   `;
-  (doc.head ?? doc.documentElement).append(style);
 }
 
 export function openDialog(doc: Document, options: DialogOptions): Promise<string | null> {
