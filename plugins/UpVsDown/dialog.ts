@@ -22,7 +22,7 @@ export type DialogOptions = {
   score?: { from?: string; to: string; caption?: string };
   buttons: DialogButton[];
   dismiss?: { id: string; label: string };
-  tone?: 'info' | 'warn' | 'fake';
+  tone?: 'info' | 'warn' | 'fake' | 'team';
 };
 
 const STYLE_ID = 'udv-dialog-style';
@@ -60,6 +60,10 @@ export function ensureDialogStyle(doc: Document) {
     }
     .udv-dialog[data-tone='warn']::before { background: var(--udv-pending, #e3a008); opacity: 1; }
     .udv-dialog[data-tone='fake']::before { background: var(--udv-fake, #ec3750); opacity: 1; }
+    .udv-dialog[data-tone='team']::before {
+      background: linear-gradient(90deg, var(--udv-up, #2eb67d) 0 50%, var(--udv-down, #ec3750) 50% 100%);
+      opacity: 1;
+    }
     .udv-dialog::backdrop { background: #000000a6; }
     .udv-dialog-kicker {
       display: flex;
@@ -309,6 +313,7 @@ export async function askTeam(doc: Document, current?: Team | null): Promise<Tea
     kicker: current ? 'Change team' : 'Team check',
     title: current ? 'Change your team' : 'Which side are you on?',
     body: 'Team Up counts towards +100. Team Down counts towards -100. Your answer is remembered for this channel and you can change it any time.',
+    tone: 'team',
     buttons: [
       { id: 'up', label: 'Team Up', accent: 'up', wide: true, primary: current === 'up' },
       { id: 'down', label: 'Team Down', accent: 'down', wide: true, primary: current === 'down' },
