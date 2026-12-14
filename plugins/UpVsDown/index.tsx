@@ -67,10 +67,17 @@ const API_TTL_MS = 4000;
 const HISTORY_TTL_MS = 20_000;
 
 const FLAG_LABEL: Record<Verdict, string> = {
-  fake: 'FAKE, the bot will not count this',
-  pending: 'waiting for the bot',
-  screwed: 'wrong number, the bot rejected it',
-  counted: 'counted',
+  fake: 'FAKE',
+  pending: 'AWAITING',
+  screwed: 'REJECTED',
+  counted: 'COUNTED',
+};
+
+const FLAG_TITLE: Record<Verdict, string> = {
+  fake: 'The bot will not count this number',
+  pending: 'Waiting for the counting bot',
+  screwed: 'The bot rejected this number',
+  counted: 'Counted by the bot',
 };
 
 /** Slack hides reactions on its message objects; the ReactionBar has them. */
@@ -110,7 +117,7 @@ function FlaggedRow({ Original, props, msg, channelId, graceMs, showCounted, nam
   return (
     <div className={`udv-row udv-${shown}`}>
       <Original {...props} />
-      <div className="udv-flag" role="note" title={FLAG_LABEL[shown]}>
+      <div className="udv-flag" role="note" title={FLAG_TITLE[shown]}>
         <span className="udv-dot" />
         {FLAG_LABEL[shown]}
       </div>
@@ -478,66 +485,152 @@ export default class UpVsDown extends SlickPlugin<typeof meta.settings> {
         --udv-fake: ${fake};
         --udv-pending: ${pending};
         --udv-count: ${counted};
+        --udv-up: #2eb67d;
+        --udv-down: #ec3750;
       }
       .udv-hud {
         display: flex;
         align-items: center;
-        gap: 10px;
-        padding: 6px 12px 5px;
-        font-size: 12px;
-        line-height: 1.35;
-        color: var(--dt_color-content-sec, #616061);
+        gap: 12px;
+        padding: 7px 14px 6px;
+        border-top: 1px solid var(--dt_color-otl-sec, rgba(0, 0, 0, 0.12));
         background: var(--dt_color-base-sec, rgba(0, 0, 0, 0.04));
-        border-top: 1px solid var(--dt_color-otl-sec, rgba(0, 0, 0, 0.1));
+        color: var(--dt_color-content-sec, #616061);
+        font-size: 11px;
+        line-height: 1;
+        user-select: none;
         overflow: hidden;
       }
-      .udv-hud-team {
-        font-size: 10.5px;
-        font-weight: 800;
-        letter-spacing: 0.04em;
-        text-transform: uppercase;
-        padding: 1px 7px;
-        border-radius: 5px;
-        color: #fff;
-        background: #8b8b8b;
-        white-space: nowrap;
-      }
-      .udv-hud-team[data-udv-team='up'] { background: #2eb67d; }
-      .udv-hud-team[data-udv-team='down'] { background: #ec3750; }
-      .udv-hud-count {
+      .udv-hud * { box-sizing: border-box; }
+
+      .udv-team {
+        flex: none;
+        min-width: 52px;
+        padding: 4px 7px 3px;
+        border: 1px dashed var(--dt_color-otl-pry, rgba(0, 0, 0, 0.35));
+        border-radius: 2px;
+        text-align: center;
         font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-        font-size: 16px;
+        font-size: 9.5px;
         font-weight: 800;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--dt_color-content-sec, #616061);
+      }
+      .udv-team[data-udv-team='up'] {
+        background: var(--udv-up);
+        border: 1px solid var(--udv-up);
+        color: #fff;
+      }
+      .udv-team[data-udv-team='down'] {
+        background: var(--udv-down);
+        border: 1px solid var(--udv-down);
+        color: #fff;
+      }
+
+      .udv-read {
+        display: flex;
+        align-items: baseline;
+        gap: 9px;
+        flex: none;
+      }
+      .udv-count {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 21px;
+        line-height: 1;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        font-variant-numeric: tabular-nums;
         color: var(--dt_color-content-pry, #1d1c1d);
       }
-      .udv-hud-next { white-space: nowrap; }
-      .udv-hud-wins { opacity: 0.75; white-space: nowrap; }
-      .udv-hud-change {
-        margin-left: auto;
-        font: inherit;
-        font-size: 11px;
+      .udv-next {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 9.5px;
         font-weight: 700;
-        padding: 2px 9px;
-        border-radius: 6px;
-        border: 1px solid var(--dt_color-otl-pry, rgba(0, 0, 0, 0.3));
-        background: transparent;
-        color: inherit;
-        cursor: pointer;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--dt_color-content-sec, #616061);
+        white-space: nowrap;
       }
-      .udv-hud-change:hover { background: var(--dt_color-base-pry, rgba(0, 0, 0, 0.06)); }
+
+      .udv-track {
+        position: relative;
+        flex: 0 1 150px;
+        min-width: 64px;
+        height: 3px;
+        background: var(--dt_color-otl-sec, rgba(0, 0, 0, 0.14));
+      }
+      .udv-track[data-hidden='true'] { visibility: hidden; }
+      .udv-zero {
+        position: absolute;
+        left: 50%;
+        top: -3px;
+        bottom: -3px;
+        width: 1px;
+        background: var(--dt_color-otl-pry, rgba(0, 0, 0, 0.3));
+      }
+      .udv-fill {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        width: 0;
+        opacity: 0.9;
+      }
+      .udv-track[data-side='up'] .udv-fill { background: var(--udv-up); }
+      .udv-track[data-side='down'] .udv-fill { background: var(--udv-down); }
+      .udv-pin {
+        position: absolute;
+        top: -4px;
+        width: 2px;
+        height: 11px;
+        margin-left: -1px;
+        background: var(--dt_color-content-pry, #1d1c1d);
+      }
+
+      .udv-wins {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 9.5px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        color: var(--dt_color-content-sec, #616061);
+        opacity: 0.75;
+        white-space: nowrap;
+      }
+      .udv-change {
+        margin-left: auto;
+        border: 0;
+        background: none;
+        padding: 2px 0;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 9.5px;
+        font-weight: 800;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--dt_color-content-sec, #616061);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      .udv-change:hover { color: var(--dt_color-content-pry, #1d1c1d); }
+
+      @media (max-width: 760px) {
+        .udv-wins { display: none; }
+        .udv-track { flex-basis: 90px; }
+      }
 
       .udv-row {
         position: relative;
-        border-left: 3px solid transparent;
+        border-left: 2px solid transparent;
       }
       .udv-row.udv-fake,
       .udv-row.udv-screwed {
         border-left-color: var(--udv-fake);
-        background: color-mix(in srgb, var(--udv-fake) 9%, transparent);
+        background: color-mix(in srgb, var(--udv-fake) 7%, transparent);
       }
       .udv-row.udv-pending {
         border-left-color: var(--udv-pending);
-        background: color-mix(in srgb, var(--udv-pending) 8%, transparent);
+        background: color-mix(in srgb, var(--udv-pending) 6%, transparent);
       }
       .udv-row.udv-counted {
         border-left-color: var(--udv-count);
@@ -545,26 +638,31 @@ export default class UpVsDown extends SlickPlugin<typeof meta.settings> {
       .udv-flag {
         display: inline-flex;
         align-items: center;
-        gap: 5px;
-        margin: 2px 0 7px 10px;
-        padding: 1px 8px;
-        border-radius: 999px;
-        border: 1px solid currentColor;
-        font-size: 11px;
-        font-weight: 700;
-        letter-spacing: 0.02em;
-        opacity: 0.9;
+        gap: 6px;
+        margin: 3px 0 8px 12px;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: none;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 9.5px;
+        line-height: 1.4;
+        font-weight: 800;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        opacity: 0.95;
       }
       .udv-dot {
-        width: 6px;
-        height: 6px;
-        border-radius: 50%;
+        width: 5px;
+        height: 5px;
         background: currentColor;
       }
       .udv-fake .udv-flag,
       .udv-screwed .udv-flag { color: var(--udv-fake); }
       .udv-pending .udv-flag { color: var(--udv-pending); }
       .udv-counted .udv-flag { color: var(--udv-count); }
+      .udv-row.udv-fake .udv-flag,
+      .udv-row.udv-screwed .udv-flag { padding-left: 8px; border-left: 1px solid currentColor; }
     `,
       'up-vs-down',
     );

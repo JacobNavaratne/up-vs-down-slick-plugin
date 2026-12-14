@@ -145,23 +145,151 @@ function ensureDialogStyle(doc) {
   const style = doc.createElement("style");
   style.id = STYLE_ID;
   style.textContent = `
-    .udv-dialog { width: 460px; max-width: calc(100vw - 32px); box-sizing: border-box;
-      padding: 24px; border: 1px solid var(--dt_color-otl-ter, #666); border-radius: 12px;
-      background: var(--dt_color-base-pry, #fff); color: var(--dt_color-content-pry, #1d1c1d);
-      font: inherit; box-shadow: 0 16px 48px #0006; }
-    .udv-dialog::backdrop { background: #0008; }
-    .udv-dialog h2 { font-size: 20px; margin: 0 0 12px; }
-    .udv-dialog p { margin: 0 0 12px; line-height: 1.45; }
-    .udv-dialog .udv-dialog-note { font-size: 13px; color: var(--dt_color-content-sec, #616061); margin-bottom: 18px; }
-    .udv-dialog footer { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
-    .udv-dialog button { font: inherit; font-weight: 700; padding: 8px 16px;
-      border-radius: 4px; border: 1px solid var(--dt_color-otl-pry, #777);
-      background: transparent; color: inherit; cursor: pointer; }
-    .udv-dialog button.udv-primary { background: #007a5a; border-color: #007a5a; color: white; }
-    .udv-dialog button.udv-danger { background: var(--udv-fake, #ec3750); border-color: var(--udv-fake, #ec3750); color: white; }
+    .udv-dialog {
+      width: 470px;
+      max-width: calc(100vw - 32px);
+      box-sizing: border-box;
+      position: relative;
+      padding: 22px 24px 20px;
+      border: 1px solid var(--dt_color-otl-ter, #666);
+      border-radius: 3px;
+      background: var(--dt_color-base-pry, #fff);
+      color: var(--dt_color-content-pry, #1d1c1d);
+      font: inherit;
+      box-shadow: 0 28px 80px #00000059;
+      overflow: hidden;
+    }
+    .udv-dialog::before {
+      content: '';
+      position: absolute;
+      inset: 0 0 auto;
+      height: 3px;
+      background: var(--dt_color-content-pry, #1d1c1d);
+      opacity: 0.85;
+    }
+    .udv-dialog[data-tone='warn']::before { background: var(--udv-pending, #e3a008); opacity: 1; }
+    .udv-dialog[data-tone='fake']::before { background: var(--udv-fake, #ec3750); opacity: 1; }
+    .udv-dialog::backdrop { background: #000000a6; }
+    .udv-dialog-kicker {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--dt_color-content-sec, #616061);
+      margin-bottom: 4px;
+    }
+    .udv-dialog-kicker b { font-weight: 800; color: var(--dt_color-content-pry, #1d1c1d); }
+    .udv-dialog[data-tone='fake'] .udv-dialog-kicker b { color: var(--udv-fake, #ec3750); }
+    .udv-dialog[data-tone='warn'] .udv-dialog-kicker b { color: #b07a00; }
+    .udv-dialog h2 {
+      font-size: 20px;
+      line-height: 1.25;
+      letter-spacing: -0.015em;
+      margin: 0 0 14px;
+    }
+    .udv-dialog p {
+      margin: 0 0 12px;
+      font-size: 13.5px;
+      line-height: 1.55;
+    }
+    .udv-dialog .udv-dialog-note {
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--dt_color-content-sec, #616061);
+      margin-bottom: 0;
+    }
+    .udv-dialog-score {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      padding: 10px 0 12px;
+      margin: 0 0 12px;
+      border-top: 1px solid var(--dt_color-otl-sec, #e2e2e2);
+      border-bottom: 1px solid var(--dt_color-otl-sec, #e2e2e2);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    .udv-dialog-score .udv-from {
+      font-size: 26px;
+      color: var(--dt_color-content-sec, #616061);
+    }
+    .udv-dialog-score .udv-arrow {
+      font-size: 16px;
+      color: var(--dt_color-content-sec, #616061);
+    }
+    .udv-dialog-score .udv-to {
+      font-size: 26px;
+      font-weight: 800;
+    }
+    .udv-dialog-score .udv-caption {
+      margin-left: auto;
+      font-family: inherit;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--dt_color-content-sec, #616061);
+    }
+    .udv-dialog[data-tone='warn'] .udv-to { color: var(--udv-pending, #b07a00); }
+    .udv-dialog[data-tone='fake'] .udv-to { color: var(--udv-fake, #ec3750); }
+    .udv-dialog footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 20px;
+    }
+    .udv-dialog button {
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 2px;
+      border: 1px solid var(--dt_color-otl-pry, #999);
+      background: transparent;
+      color: inherit;
+      cursor: pointer;
+    }
+    .udv-dialog button:hover { background: var(--dt_color-base-sec, #f4f4f4); }
+    .udv-dialog button.udv-primary {
+      background: var(--dt_color-content-pry, #1d1c1d);
+      border-color: var(--dt_color-content-pry, #1d1c1d);
+      color: var(--dt_color-base-pry, #fff);
+    }
+    .udv-dialog button.udv-primary:hover { filter: brightness(1.15); }
+    .udv-dialog button.udv-danger {
+      color: var(--udv-fake, #ec3750);
+      border-color: var(--udv-fake, #ec3750);
+      background: transparent;
+    }
+    .udv-dialog button.udv-danger:hover {
+      background: color-mix(in srgb, var(--udv-fake, #ec3750) 12%, transparent);
+    }
+    .udv-dialog button.udv-wide { flex: 1 1 0; }
+    .udv-dialog button.udv-accent-up {
+      border-left: 3px solid var(--udv-up, #2eb67d);
+      text-align: left;
+    }
+    .udv-dialog button.udv-accent-down {
+      border-left: 3px solid var(--udv-down, #ec3750);
+      text-align: left;
+    }
+    .udv-dialog .udv-dismiss {
+      display: block;
+      margin: 12px auto 0;
+      padding: 2px 4px;
+      border: 0;
+      background: transparent;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--dt_color-content-sec, #616061);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
     .udv-dialog button:focus-visible { outline: 2px solid #1d9bd1; outline-offset: 2px; }
-    .udv-dialog .udv-dialog-number { font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 15px; }
   `;
   (doc.head ?? doc.documentElement).append(style);
 }
@@ -170,14 +298,42 @@ function openDialog(doc, options) {
   return new Promise((resolve) => {
     const dialog = doc.createElement("dialog");
     dialog.className = "udv-dialog";
-    if (options.tone === "fake" || options.tone === "warn") {
-      dialog.style.borderLeft = `4px solid var(--udv-${options.tone === "fake" ? "fake" : "pending"}, ${options.tone === "fake" ? "#ec3750" : "#e3a008"})`;
-    }
+    if (options.tone) dialog.dataset.tone = options.tone;
     const form = doc.createElement("form");
     form.method = "dialog";
+    const kicker = doc.createElement("div");
+    kicker.className = "udv-dialog-kicker";
+    kicker.innerHTML = `<span>Up vs Down</span><b></b>`;
+    const kickerLabel = kicker.querySelector("b");
+    kickerLabel.textContent = options.kicker ?? "Count check";
     const title = doc.createElement("h2");
     title.textContent = options.title;
-    const parts = [title];
+    const parts = [kicker, title];
+    if (options.score) {
+      const score = doc.createElement("div");
+      score.className = "udv-dialog-score";
+      if (options.score.from) {
+        const from = doc.createElement("span");
+        from.className = "udv-from";
+        from.textContent = options.score.from;
+        score.append(from);
+        const arrow = doc.createElement("span");
+        arrow.className = "udv-arrow";
+        arrow.textContent = "\u2192";
+        score.append(arrow);
+      }
+      const to = doc.createElement("span");
+      to.className = "udv-to";
+      to.textContent = options.score.to;
+      score.append(to);
+      if (options.score.caption) {
+        const caption = doc.createElement("span");
+        caption.className = "udv-caption";
+        caption.textContent = options.score.caption;
+        score.append(caption);
+      }
+      parts.push(score);
+    }
     if (options.body) {
       const body = doc.createElement("p");
       body.textContent = options.body;
@@ -205,6 +361,8 @@ function openDialog(doc, options) {
       element.textContent = button.label;
       if (button.primary) element.className = "udv-primary";
       if (button.danger) element.className = "udv-danger";
+      if (button.wide) element.classList.add("udv-wide");
+      if (button.accent) element.classList.add(`udv-accent-${button.accent}`);
       if (button.autofocus) element.autofocus = true;
       element.addEventListener("click", () => finish(button.id));
       footer.append(element);
@@ -217,6 +375,14 @@ function openDialog(doc, options) {
       }
     };
     form.append(...parts, footer);
+    if (options.dismiss) {
+      const dismiss = doc.createElement("button");
+      dismiss.type = "button";
+      dismiss.className = "udv-dismiss";
+      dismiss.textContent = options.dismiss.label;
+      dismiss.addEventListener("click", () => finish(options.dismiss.id));
+      form.append(dismiss);
+    }
     dialog.append(form);
     dialog.addEventListener("cancel", (event) => {
       event.preventDefault();
@@ -238,29 +404,35 @@ function openDialog(doc, options) {
 }
 async function askTeam(doc, current) {
   const answer = await openDialog(doc, {
-    title: current ? "Change your team" : "Which team are you on?",
-    body: "Team Up counts up towards +100. Team Down counts down towards -100. The plugin remembers your answer for this channel.",
-    note: "You can change this later in Slick Preferences, or with the Change team button above the message box.",
+    kicker: current ? "Change team" : "Team check",
+    title: current ? "Change your team" : "Which side are you on?",
+    body: "Team Up counts towards +100. Team Down counts towards -100. Your answer is remembered for this channel and you can change it any time.",
     buttons: [
-      { id: "up", label: "Team Up", primary: current === "up" },
-      { id: "down", label: "Team Down", primary: current === "down" },
-      { id: "cancel", label: "Not now", autofocus: true }
-    ]
+      { id: "up", label: "Team Up", accent: "up", wide: true, primary: current === "up" },
+      { id: "down", label: "Team Down", accent: "down", wide: true, primary: current === "down" }
+    ],
+    dismiss: { id: "cancel", label: "Not now" }
   });
   return answer === "up" || answer === "down" ? answer : null;
 }
 async function confirmWrongNumber(doc, options) {
   const team = options.team === "up" ? "Team Up" : "Team Down";
   const answer = await openDialog(doc, {
-    title: "That number looks wrong",
-    body: `The count is ${signed(options.current)}. You are on ${team}, so your next number is ${signed(
+    kicker: "Wrong number",
+    title: "That count is off",
+    score: {
+      from: signed(options.typed),
+      to: signed(options.expected),
+      caption: "typed / needed"
+    },
+    body: `The count is ${signed(options.current)} and you are on ${team}, so your next number is ${signed(
       options.expected
-    )}. You typed ${signed(options.typed)}.`,
-    note: "Sending it anyway will make the bot move the game 5 points the other way.",
+    )}.`,
+    note: "Sending it anyway moves the game 5 points the other way.",
     tone: "warn",
     buttons: [
       { id: "edit", label: "Keep editing", primary: true, autofocus: true },
-      { id: "send", label: "Send anyway" }
+      { id: "send", label: "Send anyway", danger: true }
     ]
   });
   return answer === "send";
@@ -268,15 +440,17 @@ async function confirmWrongNumber(doc, options) {
 async function confirmDoubleCount(doc, options) {
   const team = options.team === "up" ? "Team Up" : "Team Down";
   const answer = await openDialog(doc, {
+    kicker: "Double count",
     title: "You counted last",
-    body: `The last count was yours (${signed(options.current)}). The bot does not allow two counts in a row. As ${team}, your next number would be ${signed(
+    score: { from: signed(options.current), to: signed(options.expected), caption: "last / next" },
+    body: `The bot does not allow two counts in a row. As ${team}, your next number would be ${signed(
       options.expected
     )}, but it will not count right now.`,
     note: "Let somebody else count first, or send it anyway and lose 5 points.",
     tone: "warn",
     buttons: [
       { id: "edit", label: "Keep editing", primary: true, autofocus: true },
-      { id: "send", label: "Send anyway" }
+      { id: "send", label: "Send anyway", danger: true }
     ]
   });
   return answer === "send";
@@ -284,13 +458,14 @@ async function confirmDoubleCount(doc, options) {
 async function confirmFakeNumber(doc, options) {
   const next = options.team && typeof options.expected === "number" ? ` Your next real number is ${signed(options.expected)}.` : "";
   const answer = await openDialog(doc, {
+    kicker: "Fake number",
     title: "The bot will not count this",
     body: `This looks like a number but the bot ignores it. It may contain an invisible character, or markdown around the digits.${next}`,
     note: "Send it anyway if you are deliberately faking a number.",
     tone: "fake",
     buttons: [
       { id: "edit", label: "Keep editing", primary: true, autofocus: true },
-      { id: "send", label: "Send anyway" }
+      { id: "send", label: "Send anyway", danger: true }
     ]
   });
   return answer === "send";
@@ -449,11 +624,18 @@ var Hud = class {
     root.className = "udv-hud";
     root.dataset.udvHud = "1";
     root.innerHTML = `
-      <span class="udv-hud-team" data-udv="team"></span>
-      <span class="udv-hud-count" data-udv="count"></span>
-      <span class="udv-hud-next" data-udv="next"></span>
-      <span class="udv-hud-wins" data-udv="wins"></span>
-      <button type="button" class="udv-hud-change" data-udv="change"></button>
+      <span class="udv-team" data-udv="team"></span>
+      <span class="udv-read">
+        <span class="udv-count" data-udv="count"></span>
+        <span class="udv-next" data-udv="next"></span>
+      </span>
+      <span class="udv-track" data-udv="track">
+        <span class="udv-zero"></span>
+        <span class="udv-fill" data-udv="fill"></span>
+        <span class="udv-pin" data-udv="pin"></span>
+      </span>
+      <span class="udv-wins" data-udv="wins"></span>
+      <button type="button" class="udv-change" data-udv="change" title="Change your team"></button>
     `;
     root.querySelector('[data-udv="change"]')?.addEventListener("click", () => this.onChangeTeam(doc));
     return root;
@@ -462,35 +644,59 @@ var Hud = class {
     const team = root.querySelector('[data-udv="team"]');
     const count = root.querySelector('[data-udv="count"]');
     const next = root.querySelector('[data-udv="next"]');
+    const track = root.querySelector('[data-udv="track"]');
+    const fill = root.querySelector('[data-udv="fill"]');
+    const pin = root.querySelector('[data-udv="pin"]');
     const wins = root.querySelector('[data-udv="wins"]');
     const change = root.querySelector('[data-udv="change"]');
-    if (!team || !count || !next || !wins || !change) return;
+    if (!team || !count || !next || !track || !fill || !pin || !wins || !change) return;
     const setText = (element, value) => {
       if (element.textContent !== value) element.textContent = value;
     };
     if (!model.team) {
-      setText(team, "Up vs Down");
-      setText(count, "");
-      setText(next, "Pick your team to see your next number.");
+      setText(team, "SET TEAM");
+      delete team.dataset.udvTeam;
+      setText(count, "?");
+      setText(next, "pick a side");
+      track.dataset.hidden = "true";
       setText(wins, this.wins(model.state));
-      setText(change, "Choose team");
+      setText(change, "choose");
       return;
     }
-    setText(team, model.team === "up" ? "Team Up" : "Team Down");
+    setText(team, model.team === "up" ? "UP" : "DOWN");
     if (team.dataset.udvTeam !== model.team) team.dataset.udvTeam = model.team;
-    if (model.state) {
-      setText(count, formatNumber(model.state.number));
-      setText(next, `next ${formatNumber(nextFor(model.team, model.state.number))}`);
-    } else {
+    team.title = model.team === "up" ? "You are on Team Up" : "You are on Team Down";
+    setText(change, "change team");
+    if (!model.state) {
+      delete track.dataset.hidden;
+      delete track.dataset.side;
       setText(count, "?");
       setText(next, "score unavailable");
+      fill.style.width = "0%";
+      fill.style.left = "50%";
+      pin.style.left = "50%";
+      setText(wins, this.wins(model.state));
+      return;
     }
+    const number = model.state.number;
+    setText(count, formatNumber(number));
+    setText(next, `next ${formatNumber(nextFor(model.team, number))}`);
     setText(wins, this.wins(model.state));
-    setText(change, "Change team");
+    const ratio = Math.max(-100, Math.min(100, number)) / 100;
+    delete track.dataset.hidden;
+    track.dataset.side = ratio < 0 ? "down" : "up";
+    pin.style.left = `${50 + ratio * 50}%`;
+    if (ratio >= 0) {
+      fill.style.left = "50%";
+      fill.style.width = `${ratio * 50}%`;
+    } else {
+      fill.style.left = `${50 + ratio * 50}%`;
+      fill.style.width = `${-ratio * 50}%`;
+    }
   }
   wins(state) {
     if (state && typeof state.upWins === "number" && typeof state.downWins === "number") {
-      return `Up ${state.upWins} \xB7 Down ${state.downWins}`;
+      return `UP ${state.upWins} / DOWN ${state.downWins}`;
     }
     return "";
   }
@@ -502,10 +708,16 @@ var API_TIMEOUT_MS = 3e3;
 var API_TTL_MS = 4e3;
 var HISTORY_TTL_MS = 2e4;
 var FLAG_LABEL = {
-  fake: "FAKE, the bot will not count this",
-  pending: "waiting for the bot",
-  screwed: "wrong number, the bot rejected it",
-  counted: "counted"
+  fake: "FAKE",
+  pending: "AWAITING",
+  screwed: "REJECTED",
+  counted: "COUNTED"
+};
+var FLAG_TITLE = {
+  fake: "The bot will not count this number",
+  pending: "Waiting for the counting bot",
+  screwed: "The bot rejected this number",
+  counted: "Counted by the bot"
 };
 function reactionKeyFor(channelId, reactionKey) {
   const match = reactionKey?.match(/(\d{9,}\.\d+)-([A-Z0-9]+)$/);
@@ -534,7 +746,7 @@ function FlaggedRow({ Original, props, msg, channelId, graceMs, showCounted, nam
   if (!verdict) return /* @__PURE__ */ React.createElement(Original, { ...props });
   if (verdict === "counted" && !showCounted) return /* @__PURE__ */ React.createElement(Original, { ...props });
   const shown = verdict === "pending" && now >= ts * 1e3 + graceMs ? "fake" : verdict;
-  return /* @__PURE__ */ React.createElement("div", { className: `udv-row udv-${shown}` }, /* @__PURE__ */ React.createElement(Original, { ...props }), /* @__PURE__ */ React.createElement("div", { className: "udv-flag", role: "note", title: FLAG_LABEL[shown] }, /* @__PURE__ */ React.createElement("span", { className: "udv-dot" }), FLAG_LABEL[shown]));
+  return /* @__PURE__ */ React.createElement("div", { className: `udv-row udv-${shown}` }, /* @__PURE__ */ React.createElement(Original, { ...props }), /* @__PURE__ */ React.createElement("div", { className: "udv-flag", role: "note", title: FLAG_TITLE[shown] }, /* @__PURE__ */ React.createElement("span", { className: "udv-dot" }), FLAG_LABEL[shown]));
 }
 var UpVsDown = class extends import_slick.SlickPlugin {
   static id = id;
@@ -850,66 +1062,152 @@ var UpVsDown = class extends import_slick.SlickPlugin {
         --udv-fake: ${fake};
         --udv-pending: ${pending};
         --udv-count: ${counted};
+        --udv-up: #2eb67d;
+        --udv-down: #ec3750;
       }
       .udv-hud {
         display: flex;
         align-items: center;
-        gap: 10px;
-        padding: 6px 12px 5px;
-        font-size: 12px;
-        line-height: 1.35;
-        color: var(--dt_color-content-sec, #616061);
+        gap: 12px;
+        padding: 7px 14px 6px;
+        border-top: 1px solid var(--dt_color-otl-sec, rgba(0, 0, 0, 0.12));
         background: var(--dt_color-base-sec, rgba(0, 0, 0, 0.04));
-        border-top: 1px solid var(--dt_color-otl-sec, rgba(0, 0, 0, 0.1));
+        color: var(--dt_color-content-sec, #616061);
+        font-size: 11px;
+        line-height: 1;
+        user-select: none;
         overflow: hidden;
       }
-      .udv-hud-team {
-        font-size: 10.5px;
-        font-weight: 800;
-        letter-spacing: 0.04em;
-        text-transform: uppercase;
-        padding: 1px 7px;
-        border-radius: 5px;
-        color: #fff;
-        background: #8b8b8b;
-        white-space: nowrap;
-      }
-      .udv-hud-team[data-udv-team='up'] { background: #2eb67d; }
-      .udv-hud-team[data-udv-team='down'] { background: #ec3750; }
-      .udv-hud-count {
+      .udv-hud * { box-sizing: border-box; }
+
+      .udv-team {
+        flex: none;
+        min-width: 52px;
+        padding: 4px 7px 3px;
+        border: 1px dashed var(--dt_color-otl-pry, rgba(0, 0, 0, 0.35));
+        border-radius: 2px;
+        text-align: center;
         font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-        font-size: 16px;
+        font-size: 9.5px;
         font-weight: 800;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--dt_color-content-sec, #616061);
+      }
+      .udv-team[data-udv-team='up'] {
+        background: var(--udv-up);
+        border: 1px solid var(--udv-up);
+        color: #fff;
+      }
+      .udv-team[data-udv-team='down'] {
+        background: var(--udv-down);
+        border: 1px solid var(--udv-down);
+        color: #fff;
+      }
+
+      .udv-read {
+        display: flex;
+        align-items: baseline;
+        gap: 9px;
+        flex: none;
+      }
+      .udv-count {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 21px;
+        line-height: 1;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        font-variant-numeric: tabular-nums;
         color: var(--dt_color-content-pry, #1d1c1d);
       }
-      .udv-hud-next { white-space: nowrap; }
-      .udv-hud-wins { opacity: 0.75; white-space: nowrap; }
-      .udv-hud-change {
-        margin-left: auto;
-        font: inherit;
-        font-size: 11px;
+      .udv-next {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 9.5px;
         font-weight: 700;
-        padding: 2px 9px;
-        border-radius: 6px;
-        border: 1px solid var(--dt_color-otl-pry, rgba(0, 0, 0, 0.3));
-        background: transparent;
-        color: inherit;
-        cursor: pointer;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--dt_color-content-sec, #616061);
+        white-space: nowrap;
       }
-      .udv-hud-change:hover { background: var(--dt_color-base-pry, rgba(0, 0, 0, 0.06)); }
+
+      .udv-track {
+        position: relative;
+        flex: 0 1 150px;
+        min-width: 64px;
+        height: 3px;
+        background: var(--dt_color-otl-sec, rgba(0, 0, 0, 0.14));
+      }
+      .udv-track[data-hidden='true'] { visibility: hidden; }
+      .udv-zero {
+        position: absolute;
+        left: 50%;
+        top: -3px;
+        bottom: -3px;
+        width: 1px;
+        background: var(--dt_color-otl-pry, rgba(0, 0, 0, 0.3));
+      }
+      .udv-fill {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        width: 0;
+        opacity: 0.9;
+      }
+      .udv-track[data-side='up'] .udv-fill { background: var(--udv-up); }
+      .udv-track[data-side='down'] .udv-fill { background: var(--udv-down); }
+      .udv-pin {
+        position: absolute;
+        top: -4px;
+        width: 2px;
+        height: 11px;
+        margin-left: -1px;
+        background: var(--dt_color-content-pry, #1d1c1d);
+      }
+
+      .udv-wins {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 9.5px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        color: var(--dt_color-content-sec, #616061);
+        opacity: 0.75;
+        white-space: nowrap;
+      }
+      .udv-change {
+        margin-left: auto;
+        border: 0;
+        background: none;
+        padding: 2px 0;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 9.5px;
+        font-weight: 800;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--dt_color-content-sec, #616061);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      .udv-change:hover { color: var(--dt_color-content-pry, #1d1c1d); }
+
+      @media (max-width: 760px) {
+        .udv-wins { display: none; }
+        .udv-track { flex-basis: 90px; }
+      }
 
       .udv-row {
         position: relative;
-        border-left: 3px solid transparent;
+        border-left: 2px solid transparent;
       }
       .udv-row.udv-fake,
       .udv-row.udv-screwed {
         border-left-color: var(--udv-fake);
-        background: color-mix(in srgb, var(--udv-fake) 9%, transparent);
+        background: color-mix(in srgb, var(--udv-fake) 7%, transparent);
       }
       .udv-row.udv-pending {
         border-left-color: var(--udv-pending);
-        background: color-mix(in srgb, var(--udv-pending) 8%, transparent);
+        background: color-mix(in srgb, var(--udv-pending) 6%, transparent);
       }
       .udv-row.udv-counted {
         border-left-color: var(--udv-count);
@@ -917,26 +1215,31 @@ var UpVsDown = class extends import_slick.SlickPlugin {
       .udv-flag {
         display: inline-flex;
         align-items: center;
-        gap: 5px;
-        margin: 2px 0 7px 10px;
-        padding: 1px 8px;
-        border-radius: 999px;
-        border: 1px solid currentColor;
-        font-size: 11px;
-        font-weight: 700;
-        letter-spacing: 0.02em;
-        opacity: 0.9;
+        gap: 6px;
+        margin: 3px 0 8px 12px;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: none;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 9.5px;
+        line-height: 1.4;
+        font-weight: 800;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        opacity: 0.95;
       }
       .udv-dot {
-        width: 6px;
-        height: 6px;
-        border-radius: 50%;
+        width: 5px;
+        height: 5px;
         background: currentColor;
       }
       .udv-fake .udv-flag,
       .udv-screwed .udv-flag { color: var(--udv-fake); }
       .udv-pending .udv-flag { color: var(--udv-pending); }
       .udv-counted .udv-flag { color: var(--udv-count); }
+      .udv-row.udv-fake .udv-flag,
+      .udv-row.udv-screwed .udv-flag { padding-left: 8px; border-left: 1px solid currentColor; }
     `,
       "up-vs-down"
     );
