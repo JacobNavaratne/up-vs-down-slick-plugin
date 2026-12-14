@@ -47,6 +47,7 @@ export function ensureDialogStyle(doc: Document) {
       background: var(--dt_color-base-pry, #fff);
       color: var(--dt_color-content-pry, #1d1c1d);
       font: inherit;
+      font-family: var(--font-family-default, inherit);
       box-shadow: 0 28px 80px #00000059;
       overflow: hidden;
     }
@@ -104,7 +105,7 @@ export function ensureDialogStyle(doc: Document) {
       margin: 0 0 12px;
       border-top: 1px solid var(--dt_color-otl-sec, #e2e2e2);
       border-bottom: 1px solid var(--dt_color-otl-sec, #e2e2e2);
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-family: inherit;
       font-variant-numeric: tabular-nums;
     }
     .udv-dialog-score .udv-from {

@@ -149,6 +149,7 @@ function ensureDialogStyle(doc) {
       background: var(--dt_color-base-pry, #fff);
       color: var(--dt_color-content-pry, #1d1c1d);
       font: inherit;
+      font-family: var(--font-family-default, inherit);
       box-shadow: 0 28px 80px #00000059;
       overflow: hidden;
     }
@@ -206,7 +207,7 @@ function ensureDialogStyle(doc) {
       margin: 0 0 12px;
       border-top: 1px solid var(--dt_color-otl-sec, #e2e2e2);
       border-bottom: 1px solid var(--dt_color-otl-sec, #e2e2e2);
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-family: inherit;
       font-variant-numeric: tabular-nums;
     }
     .udv-dialog-score .udv-from {
@@ -1067,6 +1068,7 @@ var UpVsDown = class extends import_slick.SlickPlugin {
         align-items: center;
         gap: 12px;
         padding: 7px 14px 6px;
+        font-family: var(--font-family-default, inherit);
         border-top: 1px solid var(--dt_color-otl-sec, rgba(0, 0, 0, 0.12));
         background: var(--dt_color-base-sec, rgba(0, 0, 0, 0.04));
         color: var(--dt_color-content-sec, #616061);
@@ -1084,7 +1086,7 @@ var UpVsDown = class extends import_slick.SlickPlugin {
         border: 1px dashed var(--dt_color-otl-pry, rgba(0, 0, 0, 0.35));
         border-radius: 2px;
         text-align: center;
-        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-family: inherit;
         font-size: 9.5px;
         font-weight: 800;
         letter-spacing: 0.1em;
@@ -1109,7 +1111,7 @@ var UpVsDown = class extends import_slick.SlickPlugin {
         flex: none;
       }
       .udv-count {
-        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-family: inherit;
         font-size: 21px;
         line-height: 1;
         font-weight: 800;
@@ -1118,7 +1120,7 @@ var UpVsDown = class extends import_slick.SlickPlugin {
         color: var(--dt_color-content-pry, #1d1c1d);
       }
       .udv-next {
-        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-family: inherit;
         font-size: 9.5px;
         font-weight: 700;
         letter-spacing: 0.1em;
@@ -1162,7 +1164,7 @@ var UpVsDown = class extends import_slick.SlickPlugin {
       }
 
       .udv-wins {
-        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-family: inherit;
         font-size: 9.5px;
         font-weight: 700;
         letter-spacing: 0.08em;
@@ -1175,7 +1177,7 @@ var UpVsDown = class extends import_slick.SlickPlugin {
         border: 0;
         background: none;
         padding: 2px 0;
-        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-family: inherit;
         font-size: 9.5px;
         font-weight: 800;
         letter-spacing: 0.1em;
@@ -1218,7 +1220,7 @@ var UpVsDown = class extends import_slick.SlickPlugin {
         border: 0;
         border-radius: 0;
         background: none;
-        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-family: inherit;
         font-size: 9.5px;
         line-height: 1.4;
         font-weight: 800;
