@@ -85,26 +85,26 @@ export class Hud {
     };
 
     if (!model.team) {
-      setText(team, 'SET TEAM');
+      setText(team, 'Set team');
       delete team.dataset.udvTeam;
       setText(count, '?');
-      setText(next, 'pick a side');
+      setText(next, 'Pick a team');
       track.dataset.hidden = 'true';
       setText(wins, this.wins(model.state));
-      setText(change, 'choose');
+      setText(change, 'Choose team');
       return;
     }
 
-    setText(team, model.team === 'up' ? 'UP' : 'DOWN');
+    setText(team, model.team === 'up' ? 'Team Up' : 'Team Down');
     if (team.dataset.udvTeam !== model.team) team.dataset.udvTeam = model.team;
     team.title = model.team === 'up' ? 'You are on Team Up' : 'You are on Team Down';
-    setText(change, 'change team');
+    setText(change, 'Change team');
 
     if (!model.state) {
       delete track.dataset.hidden;
       delete track.dataset.side;
       setText(count, '?');
-      setText(next, 'score unavailable');
+      setText(next, 'Score unavailable');
       fill.style.width = '0%';
       fill.style.left = '50%';
       pin.style.left = '50%';
@@ -114,7 +114,7 @@ export class Hud {
 
     const number = model.state.number;
     setText(count, formatNumber(number));
-    setText(next, `next ${formatNumber(nextFor(model.team, number))}`);
+    setText(next, `Next ${formatNumber(nextFor(model.team, number))}`);
     setText(wins, this.wins(model.state));
 
     const ratio = Math.max(-100, Math.min(100, number)) / 100;
@@ -132,7 +132,7 @@ export class Hud {
 
   private wins(state: GameState | null): string {
     if (state && typeof state.upWins === 'number' && typeof state.downWins === 'number') {
-      return `UP ${state.upWins} / DOWN ${state.downWins}`;
+      return `Up ${state.upWins} \u00b7 Down ${state.downWins}`;
     }
     return '';
   }
