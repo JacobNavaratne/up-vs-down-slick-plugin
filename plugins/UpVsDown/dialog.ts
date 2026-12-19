@@ -1,6 +1,5 @@
-// Confirmation boxes in Slack's own modal style: a 520px card on base-pry,
-// 8px radius, 22px title, 15px body and Slack's medium buttons. Colours come
-// from Slack's theme variables so it looks native in every theme.
+// Dialogs in Slack's own modal style, using Slack's real button classes and
+// theme variables so they fit every Slack theme, light or dark.
 
 import type { Team } from './game.ts';
 
@@ -35,6 +34,7 @@ export function ensureDialogStyle(doc: Document) {
     .udv-dialog {
       width: 520px;
       max-width: calc(100vw - 32px);
+      max-height: calc(100vh - 40px);
       box-sizing: border-box;
       padding: 0;
       border: 0;
@@ -45,18 +45,24 @@ export function ensureDialogStyle(doc: Document) {
       box-shadow:
         0 0 0 1px rgba(var(--sk_foreground_low, 29, 28, 29), 0.13),
         0 18px 48px 0 rgba(0, 0, 0, 0.1);
-      overflow: hidden;
+      overflow: auto;
     }
     .udv-dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
-    .udv-dialog-form { margin: 0; padding: 20px 28px 0; }
-    .udv-dialog h2 {
-      font-size: 22px;
-      line-height: 1.36;
-      font-weight: 700;
-      letter-spacing: normal;
+    .udv-dialog-form { margin: 0; padding: 0; }
+    .udv-dialog-title {
+      min-height: 70px;
+      box-sizing: border-box;
+      display: flex;
+      align-items: center;
+      margin: 0;
+      padding: 20px 28px 12px;
+      font-size: var(--sk6-type-size-title, 22px);
+      line-height: 1.25;
+      font-weight: var(--custom-font-weight-black, 900);
+      letter-spacing: var(--custom-font-tracking-title, inherit);
       color: var(--dt_color-content-pry, #1d1c1d);
-      margin: 0 0 8px;
     }
+    .udv-dialog-content { padding: 0 28px; }
     .udv-dialog-text {
       font-size: 15px;
       line-height: 1.4667;
@@ -67,16 +73,16 @@ export function ensureDialogStyle(doc: Document) {
       font-size: 13px;
       line-height: 1.3847;
       color: var(--dt_color-content-sec, #616061);
-      margin: 8px 0 0;
+      margin: 0 0 8px;
     }
     .udv-dialog-score {
       display: flex;
       align-items: baseline;
       gap: 8px;
       background: var(--dt_color-surf-pry, var(--dt_color-base-sec, #f8f8f8));
-      border-radius: 8px;
+      border-radius: var(--sk6-radius-base, 4px);
       padding: 10px 12px;
-      margin: 12px 0;
+      margin: 0 0 12px;
       font-variant-numeric: tabular-nums;
     }
     .udv-dialog-score .udv-from {
@@ -104,71 +110,11 @@ export function ensureDialogStyle(doc: Document) {
       justify-content: flex-end;
       flex-wrap: wrap;
       gap: 8px;
-      margin: 20px -28px 0;
-      padding: 0 28px 24px;
+      min-height: 84px;
+      box-sizing: border-box;
+      padding: 24px 28px;
     }
-    .udv-dialog button {
-      font: inherit;
-      font-size: 15px;
-      font-weight: 700;
-      min-width: 80px;
-      height: 36px;
-      padding: 0 12px 1px;
-      border-radius: var(--sk6-button-radius-medium, var(--sk6-radius-large, 8px));
-      border: 1px solid var(--dt_color-otl-sec, rgba(0, 0, 0, 0.2));
-      background-color: var(--dt_color-base-pry, #fff);
-      background-clip: padding-box;
-      color: var(--dt_color-content-pry, #1d1c1d);
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .udv-dialog button:hover {
-      background-color: var(--dt_color-base-sec, #f8f8f8);
-      box-shadow: rgba(0, 0, 0, 0.098) 0 1px 3px, rgba(0, 0, 0, 0.098) 0 1px 2px -1px;
-    }
-    .udv-dialog button.udv-primary {
-      background-color: var(--dt_color-base-inv-hgl-2, #007a5a);
-      border-color: transparent;
-      color: var(--dt_color-constants-white, #fff);
-    }
-    .udv-dialog button.udv-primary:hover {
-      background-blend-mode: var(--dt_blend-mode-interaction, normal);
-      background-image: linear-gradient(
-        var(--dt_color-base-inv-hgl-2-hover, rgba(255, 255, 255, 0.12)),
-        var(--dt_color-base-inv-hgl-2-hover, rgba(255, 255, 255, 0.12))
-      );
-      box-shadow: rgba(0, 0, 0, 0.098) 0 1px 3px, rgba(0, 0, 0, 0.098) 0 1px 2px -1px;
-    }
-    .udv-dialog button.udv-danger {
-      background-color: var(--dt_color-base-inv-imp, #e01e5a);
-      border-color: transparent;
-      color: var(--dt_color-constants-white, #fff);
-    }
-    .udv-dialog button.udv-danger:hover {
-      background-blend-mode: var(--dt_blend-mode-interaction, normal);
-      background-image: linear-gradient(
-        var(--dt_color-base-inv-imp-hover, rgba(255, 255, 255, 0.12)),
-        var(--dt_color-base-inv-imp-hover, rgba(255, 255, 255, 0.12))
-      );
-      box-shadow: rgba(0, 0, 0, 0.098) 0 1px 3px, rgba(0, 0, 0, 0.098) 0 1px 2px -1px;
-    }
-    .udv-dialog button.udv-ghost {
-      min-width: 0;
-      margin-right: auto;
-      border-color: transparent;
-      background-color: transparent;
-      color: var(--dt_color-content-pry, #1d1c1d);
-    }
-    .udv-dialog button.udv-ghost:hover {
-      background-color: var(--dt_color-base-sec, #f8f8f8);
-      box-shadow: none;
-    }
-    .udv-dialog button:focus-visible {
-      outline: none;
-      box-shadow:
-        0 0 0 1px var(--dt_color-otl-hgl-1, #1d9bd1),
-        0 0 0 5px color-mix(in srgb, var(--dt_color-otl-hgl-1, #1d9bd1) 30%, transparent);
-    }
+    .udv-dialog footer .udv-dismiss { margin-right: auto; }
   `;
 }
 
@@ -183,9 +129,11 @@ export function openDialog(doc: Document, options: DialogOptions): Promise<strin
     form.className = 'udv-dialog-form';
 
     const title = doc.createElement('h2');
+    title.className = 'udv-dialog-title';
     title.textContent = options.title;
 
-    const parts: HTMLElement[] = [title];
+    const content = doc.createElement('div');
+    content.className = 'udv-dialog-content';
 
     if (options.score) {
       const score = doc.createElement('div');
@@ -210,20 +158,20 @@ export function openDialog(doc: Document, options: DialogOptions): Promise<strin
         caption.textContent = options.score.caption;
         score.append(caption);
       }
-      parts.push(score);
+      content.append(score);
     }
 
     if (options.body) {
       const body = doc.createElement('p');
       body.className = 'udv-dialog-text';
       body.textContent = options.body;
-      parts.push(body);
+      content.append(body);
     }
     if (options.note) {
       const note = doc.createElement('p');
       note.className = 'udv-dialog-note';
       note.textContent = options.note;
-      parts.push(note);
+      content.append(note);
     }
 
     const footer = doc.createElement('footer');
@@ -240,7 +188,7 @@ export function openDialog(doc: Document, options: DialogOptions): Promise<strin
     if (options.dismiss) {
       const dismiss = doc.createElement('button');
       dismiss.type = 'button';
-      dismiss.className = 'udv-ghost';
+      dismiss.className = 'c-button c-button--ghost c-button--medium udv-dismiss';
       dismiss.textContent = options.dismiss.label;
       dismiss.addEventListener('click', () => finish(options.dismiss!.id));
       footer.append(dismiss);
@@ -249,9 +197,9 @@ export function openDialog(doc: Document, options: DialogOptions): Promise<strin
     for (const button of options.buttons) {
       const element = doc.createElement('button');
       element.type = 'button';
+      const kind = button.primary ? 'c-button--primary' : button.danger ? 'c-button--danger' : 'c-button--outline';
+      element.className = `c-button ${kind} c-button--medium`;
       element.textContent = button.label;
-      if (button.primary) element.classList.add('udv-primary');
-      if (button.danger) element.classList.add('udv-danger');
       if (button.autofocus) element.autofocus = true;
       element.addEventListener('click', () => finish(button.id));
       footer.append(element);
@@ -265,7 +213,7 @@ export function openDialog(doc: Document, options: DialogOptions): Promise<strin
       }
     };
 
-    form.append(...parts, footer);
+    form.append(title, content, footer);
     dialog.append(form);
     dialog.addEventListener('cancel', (event) => {
       event.preventDefault();

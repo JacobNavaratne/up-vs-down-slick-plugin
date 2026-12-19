@@ -151,6 +151,7 @@ function ensureDialogStyle(doc) {
     .udv-dialog {
       width: 520px;
       max-width: calc(100vw - 32px);
+      max-height: calc(100vh - 40px);
       box-sizing: border-box;
       padding: 0;
       border: 0;
@@ -161,18 +162,24 @@ function ensureDialogStyle(doc) {
       box-shadow:
         0 0 0 1px rgba(var(--sk_foreground_low, 29, 28, 29), 0.13),
         0 18px 48px 0 rgba(0, 0, 0, 0.1);
-      overflow: hidden;
+      overflow: auto;
     }
     .udv-dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
-    .udv-dialog-form { margin: 0; padding: 20px 28px 0; }
-    .udv-dialog h2 {
-      font-size: 22px;
-      line-height: 1.36;
-      font-weight: 700;
-      letter-spacing: normal;
+    .udv-dialog-form { margin: 0; padding: 0; }
+    .udv-dialog-title {
+      min-height: 70px;
+      box-sizing: border-box;
+      display: flex;
+      align-items: center;
+      margin: 0;
+      padding: 20px 28px 12px;
+      font-size: var(--sk6-type-size-title, 22px);
+      line-height: 1.25;
+      font-weight: var(--custom-font-weight-black, 900);
+      letter-spacing: var(--custom-font-tracking-title, inherit);
       color: var(--dt_color-content-pry, #1d1c1d);
-      margin: 0 0 8px;
     }
+    .udv-dialog-content { padding: 0 28px; }
     .udv-dialog-text {
       font-size: 15px;
       line-height: 1.4667;
@@ -183,16 +190,16 @@ function ensureDialogStyle(doc) {
       font-size: 13px;
       line-height: 1.3847;
       color: var(--dt_color-content-sec, #616061);
-      margin: 8px 0 0;
+      margin: 0 0 8px;
     }
     .udv-dialog-score {
       display: flex;
       align-items: baseline;
       gap: 8px;
       background: var(--dt_color-surf-pry, var(--dt_color-base-sec, #f8f8f8));
-      border-radius: 8px;
+      border-radius: var(--sk6-radius-base, 4px);
       padding: 10px 12px;
-      margin: 12px 0;
+      margin: 0 0 12px;
       font-variant-numeric: tabular-nums;
     }
     .udv-dialog-score .udv-from {
@@ -220,71 +227,11 @@ function ensureDialogStyle(doc) {
       justify-content: flex-end;
       flex-wrap: wrap;
       gap: 8px;
-      margin: 20px -28px 0;
-      padding: 0 28px 24px;
+      min-height: 84px;
+      box-sizing: border-box;
+      padding: 24px 28px;
     }
-    .udv-dialog button {
-      font: inherit;
-      font-size: 15px;
-      font-weight: 700;
-      min-width: 80px;
-      height: 36px;
-      padding: 0 12px 1px;
-      border-radius: var(--sk6-button-radius-medium, var(--sk6-radius-large, 8px));
-      border: 1px solid var(--dt_color-otl-sec, rgba(0, 0, 0, 0.2));
-      background-color: var(--dt_color-base-pry, #fff);
-      background-clip: padding-box;
-      color: var(--dt_color-content-pry, #1d1c1d);
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .udv-dialog button:hover {
-      background-color: var(--dt_color-base-sec, #f8f8f8);
-      box-shadow: rgba(0, 0, 0, 0.098) 0 1px 3px, rgba(0, 0, 0, 0.098) 0 1px 2px -1px;
-    }
-    .udv-dialog button.udv-primary {
-      background-color: var(--dt_color-base-inv-hgl-2, #007a5a);
-      border-color: transparent;
-      color: var(--dt_color-constants-white, #fff);
-    }
-    .udv-dialog button.udv-primary:hover {
-      background-blend-mode: var(--dt_blend-mode-interaction, normal);
-      background-image: linear-gradient(
-        var(--dt_color-base-inv-hgl-2-hover, rgba(255, 255, 255, 0.12)),
-        var(--dt_color-base-inv-hgl-2-hover, rgba(255, 255, 255, 0.12))
-      );
-      box-shadow: rgba(0, 0, 0, 0.098) 0 1px 3px, rgba(0, 0, 0, 0.098) 0 1px 2px -1px;
-    }
-    .udv-dialog button.udv-danger {
-      background-color: var(--dt_color-base-inv-imp, #e01e5a);
-      border-color: transparent;
-      color: var(--dt_color-constants-white, #fff);
-    }
-    .udv-dialog button.udv-danger:hover {
-      background-blend-mode: var(--dt_blend-mode-interaction, normal);
-      background-image: linear-gradient(
-        var(--dt_color-base-inv-imp-hover, rgba(255, 255, 255, 0.12)),
-        var(--dt_color-base-inv-imp-hover, rgba(255, 255, 255, 0.12))
-      );
-      box-shadow: rgba(0, 0, 0, 0.098) 0 1px 3px, rgba(0, 0, 0, 0.098) 0 1px 2px -1px;
-    }
-    .udv-dialog button.udv-ghost {
-      min-width: 0;
-      margin-right: auto;
-      border-color: transparent;
-      background-color: transparent;
-      color: var(--dt_color-content-pry, #1d1c1d);
-    }
-    .udv-dialog button.udv-ghost:hover {
-      background-color: var(--dt_color-base-sec, #f8f8f8);
-      box-shadow: none;
-    }
-    .udv-dialog button:focus-visible {
-      outline: none;
-      box-shadow:
-        0 0 0 1px var(--dt_color-otl-hgl-1, #1d9bd1),
-        0 0 0 5px color-mix(in srgb, var(--dt_color-otl-hgl-1, #1d9bd1) 30%, transparent);
-    }
+    .udv-dialog footer .udv-dismiss { margin-right: auto; }
   `;
 }
 function openDialog(doc, options) {
@@ -296,8 +243,10 @@ function openDialog(doc, options) {
     form.method = "dialog";
     form.className = "udv-dialog-form";
     const title = doc.createElement("h2");
+    title.className = "udv-dialog-title";
     title.textContent = options.title;
-    const parts = [title];
+    const content = doc.createElement("div");
+    content.className = "udv-dialog-content";
     if (options.score) {
       const score = doc.createElement("div");
       score.className = "udv-dialog-score";
@@ -321,19 +270,19 @@ function openDialog(doc, options) {
         caption.textContent = options.score.caption;
         score.append(caption);
       }
-      parts.push(score);
+      content.append(score);
     }
     if (options.body) {
       const body = doc.createElement("p");
       body.className = "udv-dialog-text";
       body.textContent = options.body;
-      parts.push(body);
+      content.append(body);
     }
     if (options.note) {
       const note = doc.createElement("p");
       note.className = "udv-dialog-note";
       note.textContent = options.note;
-      parts.push(note);
+      content.append(note);
     }
     const footer = doc.createElement("footer");
     let settled = false;
@@ -348,7 +297,7 @@ function openDialog(doc, options) {
     if (options.dismiss) {
       const dismiss = doc.createElement("button");
       dismiss.type = "button";
-      dismiss.className = "udv-ghost";
+      dismiss.className = "c-button c-button--ghost c-button--medium udv-dismiss";
       dismiss.textContent = options.dismiss.label;
       dismiss.addEventListener("click", () => finish(options.dismiss.id));
       footer.append(dismiss);
@@ -356,9 +305,9 @@ function openDialog(doc, options) {
     for (const button of options.buttons) {
       const element = doc.createElement("button");
       element.type = "button";
+      const kind = button.primary ? "c-button--primary" : button.danger ? "c-button--danger" : "c-button--outline";
+      element.className = `c-button ${kind} c-button--medium`;
       element.textContent = button.label;
-      if (button.primary) element.classList.add("udv-primary");
-      if (button.danger) element.classList.add("udv-danger");
       if (button.autofocus) element.autofocus = true;
       element.addEventListener("click", () => finish(button.id));
       footer.append(element);
@@ -370,7 +319,7 @@ function openDialog(doc, options) {
         finish(null);
       }
     };
-    form.append(...parts, footer);
+    form.append(title, content, footer);
     dialog.append(form);
     dialog.addEventListener("cancel", (event) => {
       event.preventDefault();
@@ -573,18 +522,29 @@ var Hud = class {
   onChangeTeam;
   roots = /* @__PURE__ */ new Map();
   render(doc, model) {
-    const container = doc.querySelector(".p-message_pane_input_inner_main");
-    if (!container) {
-      this.remove(doc);
-      return;
-    }
     let root = this.roots.get(doc);
     if (!root || !root.isConnected) {
       root = this.create(doc);
       this.roots.set(doc, root);
     }
-    if (root.parentElement !== container || container.firstElementChild !== root) {
-      container.insertBefore(root, container.firstChild);
+    const body = doc.querySelector(
+      ".p-message_input__input_container_unstyled .c-basic_container__body"
+    );
+    if (body) {
+      const formatting = body.querySelector(".c-wysiwyg_container__formatting");
+      const anchor = formatting ? formatting.nextElementSibling : body.firstElementChild;
+      if (root.parentElement !== body || root.nextElementSibling !== anchor) {
+        body.insertBefore(root, anchor);
+      }
+    } else {
+      const container = doc.querySelector(".p-message_pane_input_inner_main");
+      if (!container) {
+        this.remove(doc);
+        return;
+      }
+      if (root.parentElement !== container || container.firstElementChild !== root) {
+        container.insertBefore(root, container.firstChild);
+      }
     }
     this.fill(root, model);
   }
@@ -616,7 +576,7 @@ var Hud = class {
         <span class="udv-pin" data-udv="pin"></span>
       </span>
       <span class="udv-wins" data-udv="wins"></span>
-      <button type="button" class="udv-change" data-udv="change" title="Change your team"></button>
+      <button type="button" class="c-button c-button--ghost c-button--small udv-change" data-udv="change" title="Change your team"></button>
     `;
     root.querySelector('[data-udv="change"]')?.addEventListener("click", () => this.onChangeTeam(doc));
     return root;
@@ -642,12 +602,16 @@ var Hud = class {
       track.dataset.hidden = "true";
       setText(wins, this.wins(model.state));
       setText(change, "Choose team");
+      change.classList.remove("c-button--ghost");
+      change.classList.add("c-button--outline");
       return;
     }
     setText(team, model.team === "up" ? "Team Up" : "Team Down");
     if (team.dataset.udvTeam !== model.team) team.dataset.udvTeam = model.team;
     team.title = model.team === "up" ? "You are on Team Up" : "You are on Team Down";
     setText(change, "Change team");
+    change.classList.remove("c-button--outline");
+    change.classList.add("c-button--ghost");
     if (!model.state) {
       delete track.dataset.hidden;
       delete track.dataset.side;
@@ -1037,20 +1001,26 @@ var UpVsDown = class extends import_slick.SlickPlugin {
     const fake = this.config.fakeColor || "#ec3750";
     const pending = this.config.pendingColor || "#e3a008";
     const counted = this.config.countedColor || "#2eb67d";
+    const themed = (hex, lightenPct, darkenPct) => `light-dark(color-mix(in srgb, ${hex}, #000 ${darkenPct}%), color-mix(in srgb, ${hex}, #fff ${lightenPct}%))`;
+    const fakeTone = themed(fake, 22, 26);
+    const pendingTone = themed(pending, 18, 38);
+    const countedTone = themed(counted, 14, 32);
     this.api.setStyle(
       `
       :root {
-        --udv-fake: ${fake};
-        --udv-pending: ${pending};
-        --udv-count: ${counted};
-        --udv-up: #2eb67d;
-        --udv-down: #ec3750;
+        --udv-fake: ${fakeTone};
+        --udv-pending: ${pendingTone};
+        --udv-count: ${countedTone};
+        --udv-up: ${countedTone};
+        --udv-down: ${fakeTone};
       }
       .udv-hud {
         display: flex;
         align-items: center;
         gap: 10px;
-        padding: 6px 12px 4px;
+        box-sizing: border-box;
+        min-height: 36px;
+        padding: 4px 8px;
         font-family: var(--font-family-default, inherit);
         font-size: 12px;
         line-height: 1.33;
@@ -1070,7 +1040,7 @@ var UpVsDown = class extends import_slick.SlickPlugin {
         padding: 0 8px;
         border: 0;
         border-radius: 9999px;
-        background: var(--dt_color-base-pry-hover, rgba(0, 0, 0, 0.06));
+        background: var(--dt_color-surf-pry, var(--dt_color-base-pry-hover, rgba(0, 0, 0, 0.06)));
         color: var(--dt_color-content-pry, #1d1c1d);
         font-size: 12px;
         font-weight: 700;
@@ -1081,7 +1051,7 @@ var UpVsDown = class extends import_slick.SlickPlugin {
         width: 8px;
         height: 8px;
         border-radius: 50%;
-        background: var(--dt_color-content-ter, #999);
+        background: var(--dt_color-content-ter, #868686);
       }
       .udv-team[data-udv-team='up']::before { background: var(--udv-up); }
       .udv-team[data-udv-team='down']::before { background: var(--udv-down); }
@@ -1139,7 +1109,7 @@ var UpVsDown = class extends import_slick.SlickPlugin {
         margin: -4px 0 0 -4px;
         border-radius: 50%;
         background: var(--dt_color-content-pry, #1d1c1d);
-        box-shadow: 0 0 0 2px var(--dt_color-base-pry, #fff);
+        box-shadow: 0 0 0 2px var(--dt_color-base-ter, var(--dt_color-base-pry, #fff));
       }
 
       .udv-wins {
@@ -1149,20 +1119,7 @@ var UpVsDown = class extends import_slick.SlickPlugin {
       }
       .udv-change {
         margin-left: auto;
-        border: 0;
-        background: transparent;
-        padding: 2px 4px;
-        border-radius: 4px;
-        font: inherit;
-        font-size: 12px;
-        font-weight: 600;
-        color: var(--dt_color-content-hgl-1, var(--dt_color-content-sec, #616061));
-        cursor: pointer;
-        white-space: nowrap;
-      }
-      .udv-change:hover {
-        text-decoration: underline;
-        background: var(--dt_color-base-pry-hover, rgba(0, 0, 0, 0.06));
+        flex: none;
       }
 
       @media (max-width: 760px) {
@@ -1195,6 +1152,7 @@ var UpVsDown = class extends import_slick.SlickPlugin {
         padding: 0 8px;
         border: 0;
         border-radius: 9999px;
+        background: var(--dt_color-surf-pry, var(--dt_color-base-pry-hover, rgba(0, 0, 0, 0.06)));
         font-size: 12px;
         font-weight: 600;
         line-height: 1;
@@ -1206,19 +1164,10 @@ var UpVsDown = class extends import_slick.SlickPlugin {
         background: currentColor;
       }
       .udv-fake .udv-flag,
-      .udv-screwed .udv-flag {
-        color: var(--udv-fake);
-        background: color-mix(in srgb, var(--udv-fake) 14%, transparent);
-      }
-      .udv-pending .udv-flag {
-        color: var(--udv-pending);
-        background: color-mix(in srgb, var(--udv-pending) 16%, transparent);
-      }
-      .udv-counted .udv-flag {
-        color: var(--udv-count);
-        background: color-mix(in srgb, var(--udv-count) 14%, transparent);
-      }
-`,
+      .udv-screwed .udv-flag { color: var(--udv-fake); }
+      .udv-pending .udv-flag { color: var(--udv-pending); }
+      .udv-counted .udv-flag { color: var(--udv-count); }
+    `,
       "up-vs-down"
     );
   }

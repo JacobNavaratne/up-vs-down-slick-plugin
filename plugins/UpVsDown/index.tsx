@@ -479,20 +479,29 @@ export default class UpVsDown extends SlickPlugin<typeof meta.settings> {
     const fake = this.config.fakeColor || '#ec3750';
     const pending = this.config.pendingColor || '#e3a008';
     const counted = this.config.countedColor || '#2eb67d';
+    // Darken the user's colours on light themes and lighten them on dark ones,
+    // so small coloured text stays readable in every Slack theme.
+    const themed = (hex: string, lightenPct: number, darkenPct: number) =>
+      `light-dark(color-mix(in srgb, ${hex}, #000 ${darkenPct}%), color-mix(in srgb, ${hex}, #fff ${lightenPct}%))`;
+    const fakeTone = themed(fake, 22, 26);
+    const pendingTone = themed(pending, 18, 38);
+    const countedTone = themed(counted, 14, 32);
     this.api.setStyle(
       `
       :root {
-        --udv-fake: ${fake};
-        --udv-pending: ${pending};
-        --udv-count: ${counted};
-        --udv-up: #2eb67d;
-        --udv-down: #ec3750;
+        --udv-fake: ${fakeTone};
+        --udv-pending: ${pendingTone};
+        --udv-count: ${countedTone};
+        --udv-up: ${countedTone};
+        --udv-down: ${fakeTone};
       }
       .udv-hud {
         display: flex;
         align-items: center;
         gap: 10px;
-        padding: 6px 12px 4px;
+        box-sizing: border-box;
+        min-height: 36px;
+        padding: 4px 8px;
         font-family: var(--font-family-default, inherit);
         font-size: 12px;
         line-height: 1.33;
@@ -512,7 +521,7 @@ export default class UpVsDown extends SlickPlugin<typeof meta.settings> {
         padding: 0 8px;
         border: 0;
         border-radius: 9999px;
-        background: var(--dt_color-base-pry-hover, rgba(0, 0, 0, 0.06));
+        background: var(--dt_color-surf-pry, var(--dt_color-base-pry-hover, rgba(0, 0, 0, 0.06)));
         color: var(--dt_color-content-pry, #1d1c1d);
         font-size: 12px;
         font-weight: 700;
@@ -523,7 +532,7 @@ export default class UpVsDown extends SlickPlugin<typeof meta.settings> {
         width: 8px;
         height: 8px;
         border-radius: 50%;
-        background: var(--dt_color-content-ter, #999);
+        background: var(--dt_color-content-ter, #868686);
       }
       .udv-team[data-udv-team='up']::before { background: var(--udv-up); }
       .udv-team[data-udv-team='down']::before { background: var(--udv-down); }
@@ -581,7 +590,7 @@ export default class UpVsDown extends SlickPlugin<typeof meta.settings> {
         margin: -4px 0 0 -4px;
         border-radius: 50%;
         background: var(--dt_color-content-pry, #1d1c1d);
-        box-shadow: 0 0 0 2px var(--dt_color-base-pry, #fff);
+        box-shadow: 0 0 0 2px var(--dt_color-base-ter, var(--dt_color-base-pry, #fff));
       }
 
       .udv-wins {
@@ -591,20 +600,7 @@ export default class UpVsDown extends SlickPlugin<typeof meta.settings> {
       }
       .udv-change {
         margin-left: auto;
-        border: 0;
-        background: transparent;
-        padding: 2px 4px;
-        border-radius: 4px;
-        font: inherit;
-        font-size: 12px;
-        font-weight: 600;
-        color: var(--dt_color-content-hgl-1, var(--dt_color-content-sec, #616061));
-        cursor: pointer;
-        white-space: nowrap;
-      }
-      .udv-change:hover {
-        text-decoration: underline;
-        background: var(--dt_color-base-pry-hover, rgba(0, 0, 0, 0.06));
+        flex: none;
       }
 
       @media (max-width: 760px) {
@@ -637,6 +633,7 @@ export default class UpVsDown extends SlickPlugin<typeof meta.settings> {
         padding: 0 8px;
         border: 0;
         border-radius: 9999px;
+        background: var(--dt_color-surf-pry, var(--dt_color-base-pry-hover, rgba(0, 0, 0, 0.06)));
         font-size: 12px;
         font-weight: 600;
         line-height: 1;
@@ -648,19 +645,10 @@ export default class UpVsDown extends SlickPlugin<typeof meta.settings> {
         background: currentColor;
       }
       .udv-fake .udv-flag,
-      .udv-screwed .udv-flag {
-        color: var(--udv-fake);
-        background: color-mix(in srgb, var(--udv-fake) 14%, transparent);
-      }
-      .udv-pending .udv-flag {
-        color: var(--udv-pending);
-        background: color-mix(in srgb, var(--udv-pending) 16%, transparent);
-      }
-      .udv-counted .udv-flag {
-        color: var(--udv-count);
-        background: color-mix(in srgb, var(--udv-count) 14%, transparent);
-      }
-`,
+      .udv-screwed .udv-flag { color: var(--udv-fake); }
+      .udv-pending .udv-flag { color: var(--udv-pending); }
+      .udv-counted .udv-flag { color: var(--udv-count); }
+    `,
       'up-vs-down',
     );
   }

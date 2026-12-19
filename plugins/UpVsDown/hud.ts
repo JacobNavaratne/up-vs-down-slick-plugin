@@ -1,5 +1,6 @@
-// The scoreboard strip above Slack's message box. It lives in the page DOM
-// rather than inside a React patch so it survives Slack's composer reshuffles.
+// The score strip inside Slack's composer box, styled like Slack's own
+// formatting toolbar. It lives in the page DOM rather than inside a React
+// patch so it survives Slack's composer reshuffles.
 
 import { formatNumber, nextFor, type GameState, type Team } from './game.ts';
 
@@ -16,18 +17,33 @@ export class Hud {
   constructor(private readonly onChangeTeam: (doc: Document) => void) {}
 
   render(doc: Document, model: HudModel) {
-    const container = doc.querySelector<HTMLElement>('.p-message_pane_input_inner_main');
-    if (!container) {
-      this.remove(doc);
-      return;
-    }
     let root = this.roots.get(doc);
     if (!root || !root.isConnected) {
       root = this.create(doc);
       this.roots.set(doc, root);
     }
-    if (root.parentElement !== container || container.firstElementChild !== root) {
-      container.insertBefore(root, container.firstChild);
+
+    // Prefer Slack's own composer card: sit right below the formatting bar and
+    // above the editor, inside the rounded input box.
+    const body = doc.querySelector<HTMLElement>(
+      '.p-message_input__input_container_unstyled .c-basic_container__body',
+    );
+    if (body) {
+      const formatting = body.querySelector<HTMLElement>('.c-wysiwyg_container__formatting');
+      const anchor = formatting ? formatting.nextElementSibling : body.firstElementChild;
+      if (root.parentElement !== body || root.nextElementSibling !== anchor) {
+        body.insertBefore(root, anchor);
+      }
+    } else {
+      // Older Slack layouts: fall back to a strip above the input area.
+      const container = doc.querySelector<HTMLElement>('.p-message_pane_input_inner_main');
+      if (!container) {
+        this.remove(doc);
+        return;
+      }
+      if (root.parentElement !== container || container.firstElementChild !== root) {
+        container.insertBefore(root, container.firstChild);
+      }
     }
     this.fill(root, model);
   }
@@ -63,7 +79,7 @@ export class Hud {
         <span class="udv-pin" data-udv="pin"></span>
       </span>
       <span class="udv-wins" data-udv="wins"></span>
-      <button type="button" class="udv-change" data-udv="change" title="Change your team"></button>
+      <button type="button" class="c-button c-button--ghost c-button--small udv-change" data-udv="change" title="Change your team"></button>
     `;
     root.querySelector('[data-udv="change"]')?.addEventListener('click', () => this.onChangeTeam(doc));
     return root;
@@ -92,6 +108,8 @@ export class Hud {
       track.dataset.hidden = 'true';
       setText(wins, this.wins(model.state));
       setText(change, 'Choose team');
+      change.classList.remove('c-button--ghost');
+      change.classList.add('c-button--outline');
       return;
     }
 
@@ -99,6 +117,8 @@ export class Hud {
     if (team.dataset.udvTeam !== model.team) team.dataset.udvTeam = model.team;
     team.title = model.team === 'up' ? 'You are on Team Up' : 'You are on Team Down';
     setText(change, 'Change team');
+    change.classList.remove('c-button--outline');
+    change.classList.add('c-button--ghost');
 
     if (!model.state) {
       delete track.dataset.hidden;
