@@ -179,7 +179,7 @@ function ensureDialogStyle(doc) {
       display: flex;
       align-items: baseline;
       gap: 8px;
-      background: var(--dt_color-base-sec, #f8f8f8);
+      background: var(--dt_color-surf-pry, var(--dt_color-base-sec, #f8f8f8));
       border-radius: 8px;
       padding: 10px 12px;
       margin: 12px 0;
